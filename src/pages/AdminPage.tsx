@@ -16,12 +16,20 @@ type ContactMessage = {
   createdAt: string
 }
 
+type VisitorNote = {
+  id: number
+  name: string
+  note: string
+  createdAt: string
+}
+
 export function AdminPage() {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) ?? "")
   const [email, setEmail] = useState("admin@local.dev")
   const [password, setPassword] = useState("")
   const [draft, setDraft] = useState<SiteContent>(siteContent)
   const [messages, setMessages] = useState<ContactMessage[]>([])
+  const [notes, setNotes] = useState<VisitorNote[]>([])
   const [status, setStatus] = useState("")
   const [error, setError] = useState("")
   const enabled = apiEnabled()
@@ -39,6 +47,9 @@ export function AdminPage() {
     apiFetch<ContactMessage[]>("/api/admin/messages", { headers: authHeaders })
       .then(setMessages)
       .catch(() => setMessages([]))
+    apiFetch<VisitorNote[]>("/api/admin/notes", { headers: authHeaders })
+      .then(setNotes)
+      .catch(() => setNotes([]))
   }, [token, enabled, authHeaders])
 
   async function login(event: FormEvent) {
@@ -331,7 +342,9 @@ export function AdminPage() {
 
       <section className="mt-10 border-t border-rule pt-8">
         <h2 className="display text-2xl font-semibold">Messages</h2>
-        <p className="mt-3 text-sm text-copy">Notes sent through the public contact form. They are stored here and are not emailed.</p>
+        <p className="mt-3 text-sm text-copy">
+          Messages sent through the public contact form. The sender gets a thank-you email, and a copy is sent to the notify address when mail is configured.
+        </p>
         <div className="mt-6 space-y-4">
           {messages.length === 0 ? <p className="text-sm text-copy">No messages yet.</p> : null}
           {messages.map((item) => (
@@ -340,6 +353,21 @@ export function AdminPage() {
               <h3 className="mt-2 text-lg font-semibold">{item.name}</h3>
               <p className="mt-1 text-sm text-copy">{item.email}</p>
               <p className="mt-3 text-sm leading-relaxed">{item.message}</p>
+              <p className="mt-3 text-xs text-copy">{new Date(item.createdAt).toLocaleString()}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-10 border-t border-rule pt-8">
+        <h2 className="display text-2xl font-semibold">Visitor notes</h2>
+        <p className="mt-3 text-sm text-copy">Anonymous notes left from the public Leave a note form. They stay private.</p>
+        <div className="mt-6 space-y-4">
+          {notes.length === 0 ? <p className="text-sm text-copy">No notes yet.</p> : null}
+          {notes.map((item) => (
+            <article key={item.id} className="border border-rule p-4">
+              <h3 className="text-lg font-semibold">{item.name}</h3>
+              <p className="mt-3 text-sm leading-relaxed">{item.note}</p>
               <p className="mt-3 text-xs text-copy">{new Date(item.createdAt).toLocaleString()}</p>
             </article>
           ))}

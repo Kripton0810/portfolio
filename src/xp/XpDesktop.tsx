@@ -10,6 +10,7 @@ import { ContactApp } from "./apps/ContactApp"
 import { EducationApp } from "./apps/EducationApp"
 import { EngineeringApp } from "./apps/EngineeringApp"
 import { ExperienceApp } from "./apps/ExperienceApp"
+import { NotesApp } from "./apps/NotesApp"
 import { ResumeApp } from "./apps/ResumeApp"
 import { ServicesApp } from "./apps/ServicesApp"
 import { WorkApp } from "./apps/WorkApp"
@@ -35,6 +36,7 @@ const desktopIcons: { id: XpAppId; label: string; icon: XpIconName }[] = [
   { id: "engineering", label: "Engineering", icon: "system" },
   { id: "writing", label: "Writing", icon: "notepad" },
   { id: "contact", label: "Contact Me", icon: "mail" },
+  { id: "notes", label: "Leave a note", icon: "document" },
 ]
 
 const hashToApp: Record<string, XpAppId> = {
@@ -49,6 +51,7 @@ const hashToApp: Record<string, XpAppId> = {
   engineering: "engineering",
   writing: "writing",
   contact: "contact",
+  notes: "notes",
 }
 
 function useIsMobile() {
@@ -224,6 +227,7 @@ export function XpDesktop() {
     if (id === "engineering") return <EngineeringApp />
     if (id === "writing") return <WritingApp />
     if (id === "contact") return <ContactApp onOpenResume={() => openApp("resume")} />
+    if (id === "notes") return <NotesApp />
     if (id.startsWith("case:")) return <CaseStudyApp slug={id.slice(5)} onBack={() => openApp("work")} />
     return null
   }

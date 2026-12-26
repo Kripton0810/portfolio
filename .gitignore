@@ -6,6 +6,7 @@ build/
 !.env.example
 backend/dist/
 backend/uploads/
+backend/mail-outbox/
 uploads/
 .vite/
 vite.config.*.timestamp-*

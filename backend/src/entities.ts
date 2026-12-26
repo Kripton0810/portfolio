@@ -48,3 +48,18 @@ export class ContactMessage {
   @CreateDateColumn({ type: "datetime" })
   createdAt!: Date
 }
+
+@Entity("visitor_notes")
+export class VisitorNote {
+  @PrimaryGeneratedColumn()
+  id!: number
+
+  @Column({ type: "varchar", length: 80 })
+  name!: string
+
+  @Column({ type: "text" })
+  note!: string
+
+  @CreateDateColumn({ type: "datetime" })
+  createdAt!: Date
+}

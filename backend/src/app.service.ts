@@ -1,9 +1,10 @@
-import { BadRequestException, Injectable, OnModuleInit, UnauthorizedException } from "@nestjs/common"
+import { BadRequestException, Injectable, Logger, OnModuleInit, UnauthorizedException } from "@nestjs/common"
 import { JwtService } from "@nestjs/jwt"
 import { InjectRepository } from "@nestjs/typeorm"
 import * as bcrypt from "bcryptjs"
 import { Repository } from "typeorm"
-import { AdminUser, ContactMessage, SiteDocument } from "./entities.js"
+import { AdminUser, ContactMessage, SiteDocument, VisitorNote } from "./entities.js"
+import { MailService } from "./mail.service.js"
 
 import { seedContent } from "./seed-content.js"
 
@@ -11,11 +12,15 @@ const CONTACT_TOPICS = ["Product collaboration", "Engineering conversation", "Ap
 
 @Injectable()
 export class AppService implements OnModuleInit {
+  private readonly logger = new Logger(AppService.name)
+
   constructor(
     @InjectRepository(AdminUser) private readonly users: Repository<AdminUser>,
     @InjectRepository(SiteDocument) private readonly documents: Repository<SiteDocument>,
     @InjectRepository(ContactMessage) private readonly messages: Repository<ContactMessage>,
+    @InjectRepository(VisitorNote) private readonly notes: Repository<VisitorNote>,
     private readonly jwt: JwtService,
+    private readonly mail: MailService,
   ) {}
 
   async onModuleInit() {
@@ -50,7 +55,7 @@ export class AppService implements OnModuleInit {
   }
 
   async saveContact(input: { name?: string; email?: string; topic?: string; message?: string; company?: string }) {
-    if (input.company?.trim()) return { ok: true }
+    if (input.company?.trim()) return { ok: true, emailed: false }
 
     const name = input.name?.trim() ?? ""
     const email = input.email?.trim() ?? ""
@@ -69,11 +74,53 @@ export class AppService implements OnModuleInit {
     }
 
     await this.messages.save(this.messages.create({ name, email, topic, message }))
+
+    let emailed = false
+    try {
+      const thankYou = await this.mail.send({
+        to: email,
+        subject: "Thank you for connecting",
+        text: this.mail.thankYouText(name),
+      })
+      emailed = thankYou.delivered || thankYou.transport === "outbox"
+      const notifyTo = process.env.MAIL_NOTIFY_TO || process.env.ADMIN_EMAIL
+      if (notifyTo) {
+        await this.mail.send({
+          to: notifyTo,
+          subject: `New contact message from ${name}`,
+          text: [`Name: ${name}`, `Email: ${email}`, `Topic: ${topic}`, "", message].join("\n"),
+        })
+      }
+    } catch (error) {
+      this.logger.error("Contact mail could not be sent", error instanceof Error ? error.stack : undefined)
+    }
+
+    return { ok: true, emailed }
+  }
+
+  async saveNote(input: { name?: string; note?: string; company?: string }) {
+    if (input.company?.trim()) return { ok: true }
+
+    const name = input.name?.trim() || "Anonymous"
+    const note = input.note?.trim() ?? ""
+
+    if (name !== "Anonymous" && (name.length < 2 || name.length > 80)) {
+      throw new BadRequestException("Use a name between 2 and 80 characters, or leave it blank.")
+    }
+    if (note.length < 3 || note.length > 1000) {
+      throw new BadRequestException("Write a note between 3 and 1000 characters.")
+    }
+
+    await this.notes.save(this.notes.create({ name, note }))
     return { ok: true }
   }
 
   async listContacts() {
     return this.messages.find({ order: { createdAt: "DESC" }, take: 50 })
+  }
+
+  async listNotes() {
+    return this.notes.find({ order: { createdAt: "DESC" }, take: 50 })
   }
 
   async getPublished() {

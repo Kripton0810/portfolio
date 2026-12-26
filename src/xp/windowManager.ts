@@ -11,6 +11,7 @@ export type XpAppId =
   | "engineering"
   | "writing"
   | "contact"
+  | "notes"
   | `case:${string}`
 
 export type XpWindowState = {
@@ -38,6 +39,7 @@ const DEFAULTS: Record<string, { w: number; h: number; title: string }> = {
   engineering: { w: 760, h: 540, title: "Engineering" },
   writing: { w: 560, h: 400, title: "Writing" },
   contact: { w: 560, h: 520, title: "Contact Me" },
+  notes: { w: 480, h: 420, title: "Leave a note" },
 }
 
 function defaultsFor(id: XpAppId, title?: string) {

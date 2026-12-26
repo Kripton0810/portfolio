@@ -1,0 +1,5 @@
+$kind: collection
+description: Public contact, anonymous notes, and admin inbox endpoints for the personal brand site.
+variables:
+  baseUrl: http://localhost:3001
+  bearerToken: ""

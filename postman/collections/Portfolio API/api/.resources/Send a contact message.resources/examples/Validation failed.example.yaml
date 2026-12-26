@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/contact"
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "name": "string",
+        "email": "mN18LQF1GzGK@bDpBYLUYLReOcAQDfUFdzOLmPxYM.ndym",
+        "topic": "Applied AI",
+        "message": "stringstring",
+        "company": "string"
+      }
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    Content-Type: text/plain
+  body:
+    type: text
+    content: ""
+order: 2000

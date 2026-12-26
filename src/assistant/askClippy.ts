@@ -4,7 +4,7 @@ import { services } from "../sections/Services"
 export type ClippyAction =
   | {
       type: "section"
-      id: "about" | "services" | "work" | "experience" | "education" | "achievements" | "resume" | "engineering" | "writing" | "contact"
+      id: "about" | "services" | "work" | "experience" | "education" | "achievements" | "resume" | "engineering" | "writing" | "contact" | "notes"
     }
   | { type: "case"; slug: string; name: string }
   | { type: "email" }
@@ -77,6 +77,14 @@ export function askClippy(raw: string, content: SiteContent): ClippyReply {
       text: `${project.name}: ${project.summary}`,
       action: { type: "case", slug: project.slug, name: project.name },
       actionLabel: `Open ${project.name}`,
+    }
+  }
+
+  if (includesAny(text, ["leave a note", "leave note", "anonymous note", "guestbook", "write a note"])) {
+    return {
+      text: `You can leave a short note for ${content.name}. A name is optional, and the note stays private.`,
+      action: { type: "section", id: "notes" },
+      actionLabel: "Leave a note",
     }
   }
 

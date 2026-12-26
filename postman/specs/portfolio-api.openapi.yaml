@@ -1,0 +1,122 @@
+openapi: 3.0.3
+info:
+  title: Subhankar Dutta portfolio API
+  version: 1.0.0
+  description: Public contact, anonymous notes, and admin inbox endpoints for the personal brand site.
+servers:
+  - url: http://localhost:3001
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: API is reachable
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+  /api/contact:
+    post:
+      summary: Send a contact message
+      description: Stores the message, emails a thank-you to the sender, and notifies the site owner when mail is configured. A filled honeypot field returns success without storing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, topic, message]
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 80
+                email:
+                  type: string
+                  format: email
+                  maxLength: 190
+                topic:
+                  type: string
+                  enum:
+                    - Product collaboration
+                    - Engineering conversation
+                    - Applied AI
+                    - Other
+                message:
+                  type: string
+                  minLength: 10
+                  maxLength: 2000
+                company:
+                  type: string
+                  description: Honeypot. Leave empty.
+      responses:
+        "201":
+          description: Message stored. emailed is true when the thank-you mail was handed to SMTP or the local outbox.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, emailed]
+                properties:
+                  ok:
+                    type: boolean
+                  emailed:
+                    type: boolean
+        "400":
+          description: Validation failed
+  /api/notes:
+    post:
+      summary: Leave an anonymous note
+      description: Stores a private note for the site owner. Name is optional. A filled honeypot field returns success without storing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                name:
+                  type: string
+                  maxLength: 80
+                note:
+                  type: string
+                  minLength: 3
+                  maxLength: 1000
+                company:
+                  type: string
+                  description: Honeypot. Leave empty.
+      responses:
+        "201":
+          description: Note stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+        "400":
+          description: Validation failed
+  /api/admin/notes:
+    get:
+      summary: List visitor notes
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Latest visitor notes
+        "401":
+          description: Missing or invalid admin token
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

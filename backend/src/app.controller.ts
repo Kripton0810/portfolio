@@ -33,10 +33,21 @@ export class AppController {
     return this.app.saveContact(body)
   }
 
+  @Post("notes")
+  notes(@Body() body: { name?: string; note?: string; company?: string }) {
+    return this.app.saveNote(body)
+  }
+
   @Get("admin/messages")
   @UseGuards(AuthGuard)
   messages() {
     return this.app.listContacts()
+  }
+
+  @Get("admin/notes")
+  @UseGuards(AuthGuard)
+  adminNotes() {
+    return this.app.listNotes()
   }
 
   @Post("auth/login")

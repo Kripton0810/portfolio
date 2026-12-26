@@ -6,6 +6,7 @@ const leftItems: { id: XpAppId; label: string; icon: XpIconName }[] = [
   { id: "about", label: "About Me", icon: "computer" },
   { id: "work", label: "Portfolio", icon: "folder" },
   { id: "contact", label: "Contact Me", icon: "mail" },
+  { id: "notes", label: "Leave a note", icon: "document" },
   { id: "resume", label: "Resume", icon: "resume" },
 ]
 

@@ -36,7 +36,7 @@ function Action({
 export function Contact() {
   const { content } = useContent()
   const { contact } = content
-  const { name, setName, email, setEmail, topic, setTopic, message, setMessage, company, setCompany, status, error, submit } =
+  const { name, setName, email, setEmail, topic, setTopic, message, setMessage, company, setCompany, status, error, emailed, submit } =
     useContactForm()
 
   return (
@@ -117,11 +117,17 @@ export function Contact() {
             >
               {status === "sending" ? "Sending…" : "Send message"}
             </button>
-            {status === "sent" ? <p className="text-sm text-accent">Message received. Thank you.</p> : null}
+            {status === "sent" ? (
+              <p className="text-sm text-accent">
+                {emailed
+                  ? "Message received. A thank-you email is on its way, and I will respond soon."
+                  : "Message received. Thank you."}
+              </p>
+            ) : null}
             {status === "error" ? <p className="text-sm text-red-400">{error}</p> : null}
           </div>
           <p className="text-xs leading-relaxed text-copy">
-            The form stores the note for this personal brand. You can also write directly to the published email address.
+            After you send this form, a thank-you email goes to the address you entered. You can also write directly to the published email address.
           </p>
         </form>
 

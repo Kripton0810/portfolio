@@ -1,0 +1,17 @@
+$kind: http-request
+description: Admin-only list of private visitor notes.
+url: "{{baseUrl}}/api/admin/notes"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+examples: ./.resources/List visitor notes.resources/examples
+order: 4000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("notes stay private without a token", function () {
+        pm.response.to.have.status(401)
+      })

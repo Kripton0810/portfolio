@@ -69,10 +69,16 @@ export function ContactApp({ onOpenResume }: { onOpenResume: () => void }) {
           <button type="submit" className="xp-btn xp-btn-primary" disabled={form.status === "sending"}>
             {form.status === "sending" ? "Sending…" : "Send message"}
           </button>
-          {form.status === "sent" ? <span>Message received. Thank you.</span> : null}
+          {form.status === "sent" ? (
+            <span>
+              {form.emailed
+                ? "Message received. A thank-you email is on its way, and I will respond soon."
+                : "Message received. Thank you."}
+            </span>
+          ) : null}
           {form.status === "error" ? <span>{form.error}</span> : null}
         </div>
-        <p className="xp-muted">The form stores the note for this personal brand. You can also write directly to the published email address.</p>
+        <p className="xp-muted">After you send this form, a thank-you email goes to the address you entered. You can also write directly to the published email address.</p>
       </form>
       {actions.map((item) => (
         <div key={item.label} className="xp-group">

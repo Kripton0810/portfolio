@@ -36,6 +36,7 @@ export function iconForApp(id: string): XpIconName {
   if (id === "about") return "computer"
   if (id === "work") return "folder"
   if (id === "contact") return "mail"
+  if (id === "notes") return "document"
   if (id === "resume") return "resume"
   if (id === "services") return "services"
   if (id === "experience") return "experience"

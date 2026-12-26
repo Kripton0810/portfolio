@@ -1,0 +1,24 @@
+$kind: http-request
+description: Stores a private note for the site owner. Name is optional. A filled honeypot field returns success without storing.
+url: "{{baseUrl}}/api/notes"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "note": "Enjoyed the XP desktop and the project write-ups.",
+      "company": ""
+    }
+examples: ./.resources/Leave an anonymous note.resources/examples
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("anonymous note is stored", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201])
+        pm.expect(pm.response.json().ok).to.eql(true)
+      })

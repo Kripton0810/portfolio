@@ -12,6 +12,16 @@ export function Footer() {
           </p>
         </div>
         <div className="flex flex-wrap gap-4 text-sm">
+          <a
+            href="#notes"
+            className="text-copy transition-colors duration-300 hover:text-ink"
+            onClick={(event) => {
+              event.preventDefault()
+              scrollToTarget("#notes")
+            }}
+          >
+            Leave a note
+          </a>
           <Link to="/admin" className="text-copy transition-colors duration-300 hover:text-ink">
             Admin
           </Link>

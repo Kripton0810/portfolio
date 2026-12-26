@@ -1,0 +1,29 @@
+$kind: http-request
+description: Stores the message, emails a thank-you to the sender, and notifies the site owner when mail is configured. A filled honeypot field returns success without storing.
+url: "{{baseUrl}}/api/contact"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Asha Sen",
+      "email": "asha.sen@example.com",
+      "topic": "Engineering conversation",
+      "message": "I would like to talk about a backend collaboration.",
+      "company": ""
+    }
+examples: ./.resources/Send a contact message.resources/examples
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("contact is stored and thank-you mail is queued", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201])
+        const payload = pm.response.json()
+        pm.expect(payload.ok).to.eql(true)
+        pm.expect(payload.emailed).to.eql(true)
+      })

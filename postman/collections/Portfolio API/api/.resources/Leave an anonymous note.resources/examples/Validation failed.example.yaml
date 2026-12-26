@@ -1,0 +1,21 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/notes"
+  method: POST
+  body:
+    type: json
+    content: |-
+      {
+        "note": "string",
+        "name": "string",
+        "company": "string"
+      }
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    Content-Type: text/plain
+  body:
+    type: text
+    content: ""
+order: 2000

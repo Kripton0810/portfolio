@@ -21,6 +21,7 @@ export function useContactForm() {
   const [company, setCompany] = useState("")
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
   const [error, setError] = useState("")
+  const [emailed, setEmailed] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -44,6 +45,8 @@ export function useContactForm() {
         const detail = Array.isArray(payload?.message) ? payload.message[0] : payload?.message
         throw new Error(detail || "The message could not be sent. Please try again.")
       }
+      const payload = (await response.json().catch(() => null)) as { emailed?: boolean } | null
+      setEmailed(Boolean(payload?.emailed))
       setStatus("sent")
       setName("")
       setEmail("")
@@ -69,6 +72,7 @@ export function useContactForm() {
     setCompany,
     status,
     error,
+    emailed,
     submit,
   }
 }

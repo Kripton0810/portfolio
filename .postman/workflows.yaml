@@ -1,0 +1,4 @@
+workflows:
+  syncSpecToCollection:
+    - spec: ../postman/specs/portfolio-api.openapi.yaml
+      collection: ../postman/collections/Portfolio API
