@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="920" viewBox="0 0 720 920" role="img" aria-label="Portrait placeholder">
+  <rect width="720" height="920" fill="#161616"/>
+  <circle cx="360" cy="300" r="118" fill="#242424"/>
+  <path d="M150 860c28-168 118-250 210-250s182 82 210 250" fill="#242424"/>
+  <text x="360" y="500" text-anchor="middle" fill="#ff7a1a" font-family="Poppins, sans-serif" font-size="28">Photo pending</text>
+  <text x="360" y="540" text-anchor="middle" fill="#b5b5b5" font-family="Poppins, sans-serif" font-size="18">Portrait to be supplied</text>
+</svg>

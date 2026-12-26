@@ -1,0 +1,170 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", sans-serif;
+  --font-display: "Poppins", sans-serif;
+  --font-mono: "Poppins", sans-serif;
+  --color-paper: #111111;
+  --color-ink: #ffffff;
+  --color-copy: #b5b5b5;
+  --color-accent: #ff7a1a;
+  --color-night: #161616;
+  --color-rule: #2a2a2a;
+  --color-panel: #1a1a1a;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #ff7a1a;
+    color: #111111;
+  }
+
+  input,
+  select,
+  textarea {
+    background: #161616;
+    color: #ffffff;
+  }
+}
+
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1180px;
+  padding-inline: 1.25rem;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+@utility label {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 640px) {
+  .shell {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .shell {
+    padding-inline: 2.5rem;
+  }
+}
+
+.btn-fill,
+.btn-line,
+.lift {
+  transition:
+    transform 0.3s ease,
+    filter 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    color 0.3s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-fill:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+  }
+
+  .btn-line:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  .lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .diagram-lines path {
+    stroke-dasharray: 6 8;
+    animation: diagram-flow 0.9s linear infinite;
+  }
+
+  .diagram-live {
+    animation: diagram-pulse 1.6s ease-in-out infinite;
+  }
+
+  .diagram-stem-signal {
+    animation: diagram-stem 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes diagram-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes diagram-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes diagram-stem {
+  0% {
+    top: 0;
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 6px);
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn-fill,
+  .btn-line,
+  .lift {
+    transition: none;
+  }
+
+  .diagram-signal,
+  .diagram-stem-signal {
+    display: none;
+  }
+}

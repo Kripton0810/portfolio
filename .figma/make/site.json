@@ -1,0 +1,10 @@
+{
+  "description": "Subhankar Dutta, independent engineering brand. Backend systems, full-stack products, and practical AI.",
+  "robots": {
+    "index": true
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
