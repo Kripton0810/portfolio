@@ -46,7 +46,7 @@ export function Contact() {
           <h2 className="text-4xl font-semibold text-accent">Contact Me</h2>
           <p className="mt-4 text-copy">{contact.availability}</p>
           <p className="mt-3 text-sm text-copy">
-            Send a note about a product, a system, or a collaboration. Email, LinkedIn, and GitHub are published below.
+            Send a note about a product, a system, or a collaboration. Direct contact links appear below when they are published.
           </p>
         </div>
 
@@ -127,7 +127,7 @@ export function Contact() {
             {status === "error" ? <p className="text-sm text-red-400">{error}</p> : null}
           </div>
           <p className="text-xs leading-relaxed text-copy">
-            After you send this form, a thank-you email goes to the address you entered. You can also write directly to the published email address.
+            After you send this form, a thank-you email goes to the address you entered.
           </p>
         </form>
 

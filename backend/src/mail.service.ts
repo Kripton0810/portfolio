@@ -44,7 +44,7 @@ export class MailService {
   }
 
   async send(payload: MailPayload) {
-    const from = process.env.MAIL_FROM || "Subhankar Dutta <subhankar0810@gmail.com>"
+    const from = process.env.MAIL_FROM || "Portfolio <noreply@example.com>"
     if (this.configured()) {
       try {
         await this.getTransporter().sendMail({ from, to: payload.to, subject: payload.subject, text: payload.text })

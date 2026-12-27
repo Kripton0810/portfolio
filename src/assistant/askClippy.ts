@@ -116,6 +116,13 @@ export function askClippy(raw: string, content: SiteContent): ClippyReply {
   }
 
   if (includesAny(text, ["email", "gmail", "mail address"])) {
+    if (content.contact.email.placeholder) {
+      return {
+        text: "A public email is not published yet. You can still send a note from Contact Me.",
+        action: { type: "section", id: "contact" },
+        actionLabel: "Open Contact Me",
+      }
+    }
     return {
       text: `You can write to ${content.contact.email.value}. I can also open Contact Me if you want to send a note from this site.`,
       action: { type: "section", id: "contact" },
@@ -124,6 +131,9 @@ export function askClippy(raw: string, content: SiteContent): ClippyReply {
   }
 
   if (includesAny(text, ["linkedin"])) {
+    if (content.contact.linkedin.placeholder) {
+      return { text: "A LinkedIn profile is not published on this site yet." }
+    }
     return {
       text: `His LinkedIn is ${content.contact.linkedin.value.replace("https://www.", "")}.`,
       action: { type: "linkedin" },
@@ -132,6 +142,9 @@ export function askClippy(raw: string, content: SiteContent): ClippyReply {
   }
 
   if (includesAny(text, ["github", "git hub"])) {
+    if (content.contact.github.placeholder) {
+      return { text: "A GitHub profile is not published on this site yet." }
+    }
     return {
       text: `His GitHub is ${content.contact.github.value.replace("https://", "")}.`,
       action: { type: "github" },

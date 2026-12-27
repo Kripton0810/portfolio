@@ -18,6 +18,11 @@ const note = (value: string): PlaceholderValue => ({
   placeholder: false,
 })
 
+const pending = (value: string): PlaceholderValue => ({
+  value,
+  placeholder: true,
+})
+
 const role = note("Independent work")
 
 const printcart: Project = {
@@ -338,10 +343,10 @@ export const siteContent: SiteContent = {
   locationNote: "Open to selected product collaborations and independent engineering conversations.",
   yearsNote: "Engineering practice from June 2022 onwards, shown here as part of this personal brand.",
   contact: {
-    email: note("subhankar0810@gmail.com"),
-    linkedin: note("https://www.linkedin.com/in/subhankar-d-b87943128/"),
-    github: note("https://github.com/Kripton0810"),
-    resumeUrl: note("/Subhankar-Dutta-Resume.pdf"),
+    email: pending("Email pending"),
+    linkedin: pending("LinkedIn pending"),
+    github: pending("GitHub pending"),
+    resumeUrl: pending("Resume pending"),
     availability: "Open to conversations about products, systems, and collaborations.",
   },
   projects: [printcart, dailydrop, crestvillas, jamuna, kmceo, omPrakash, admission, kriptobytes],

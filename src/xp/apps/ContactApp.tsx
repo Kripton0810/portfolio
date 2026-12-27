@@ -37,7 +37,7 @@ export function ContactApp({ onOpenResume }: { onOpenResume: () => void }) {
     <div className="xp-panel">
       <h1 className="xp-h1">Contact Me</h1>
       <p className="xp-copy">{contact.availability}</p>
-      <p className="xp-copy">Send a note about a product, a system, or a collaboration. Email, LinkedIn, and GitHub are published below.</p>
+      <p className="xp-copy">Send a note about a product, a system, or a collaboration. Direct contact links appear below when they are published.</p>
       <form onSubmit={form.submit} className="xp-group" style={{ display: "grid", gap: 8 }}>
         <label className="xp-field">
           Name
@@ -78,7 +78,7 @@ export function ContactApp({ onOpenResume }: { onOpenResume: () => void }) {
           ) : null}
           {form.status === "error" ? <span>{form.error}</span> : null}
         </div>
-        <p className="xp-muted">After you send this form, a thank-you email goes to the address you entered. You can also write directly to the published email address.</p>
+        <p className="xp-muted">After you send this form, a thank-you email goes to the address you entered.</p>
       </form>
       {actions.map((item) => (
         <div key={item.label} className="xp-group">

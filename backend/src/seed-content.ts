@@ -12,10 +12,10 @@ export const seedContent = {
   locationNote: "Open to selected product collaborations and independent engineering conversations.",
   yearsNote: "Engineering practice from June 2022 onwards, shown here as part of this personal brand.",
   contact: {
-    email: { value: "subhankar0810@gmail.com", placeholder: false },
-    linkedin: { value: "https://www.linkedin.com/in/subhankar-d-b87943128/", placeholder: false },
-    github: { value: "https://github.com/Kripton0810", placeholder: false },
-    resumeUrl: { value: "/Subhankar-Dutta-Resume.pdf", placeholder: false },
+    email: { value: "Email pending", placeholder: true },
+    linkedin: { value: "LinkedIn pending", placeholder: true },
+    github: { value: "GitHub pending", placeholder: true },
+    resumeUrl: { value: "Resume pending", placeholder: true },
     availability: "Open to conversations about products, systems, and collaborations.",
   },
   projects: [
