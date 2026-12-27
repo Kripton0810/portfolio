@@ -101,7 +101,12 @@ export function XpDesktop() {
   const bootAudioRef = useRef<HTMLAudioElement>(null)
   const bootScreenRef = useRef<HTMLDivElement>(null)
   const welcomeScreenRef = useRef<HTMLDivElement>(null)
+  const audioStartedRef = useRef(false)
+  const startupRef = useRef(startup)
+  const [needsAudioGesture, setNeedsAudioGesture] = useState(false)
   const starting = startup !== "ready"
+  startupRef.current = startup
+  const startupSound = `${import.meta.env.BASE_URL}xp-startup.mp3`
   const showResume = !content.contact.resumeUrl.placeholder
   const openAppRef = useRef<(id: XpAppId, title?: string) => void>(() => undefined)
 
@@ -134,25 +139,67 @@ export function XpDesktop() {
   }, [startup])
 
   useEffect(() => {
-    if (startup !== "welcome") return
-    const audio = bootAudioRef.current
-    const tryPlay = () => {
-      if (!audio) return
-      void audio.play().catch(() => undefined)
+    if (startup === "ready") return
+
+    const playWelcomeSound = () => {
+      const audio = bootAudioRef.current
+      if (!audio || startup !== "welcome") return
+      audio.muted = false
+      audio.volume = 1
+      void audio
+        .play()
+        .then(() => {
+          audioStartedRef.current = true
+          setNeedsAudioGesture(false)
+        })
+        .catch(() => {
+          audioStartedRef.current = false
+          setNeedsAudioGesture(true)
+        })
     }
-    const unlock = () => tryPlay()
-    tryPlay()
+
+    const unlock = () => {
+      const audio = bootAudioRef.current
+      if (!audio) return
+      if (startup === "welcome") {
+        playWelcomeSound()
+        return
+      }
+      audio.muted = true
+      void audio
+        .play()
+        .then(() => {
+          if (startupRef.current !== "boot") return
+          audio.pause()
+          audio.currentTime = 0
+          audio.muted = false
+        })
+        .catch(() => {
+          audio.muted = false
+        })
+    }
+
+    if (startup === "welcome") {
+      audioStartedRef.current = false
+      playWelcomeSound()
+    }
+
     window.addEventListener("pointerdown", unlock)
     window.addEventListener("keydown", unlock)
     return () => {
       window.removeEventListener("pointerdown", unlock)
       window.removeEventListener("keydown", unlock)
-      if (audio) {
-        audio.pause()
-        audio.currentTime = 0
-      }
     }
   }, [startup])
+
+  useEffect(() => {
+    return () => {
+      const audio = bootAudioRef.current
+      if (!audio) return
+      audio.pause()
+      audio.currentTime = 0
+    }
+  }, [])
 
   useGSAP(
     () => {
@@ -173,11 +220,23 @@ export function XpDesktop() {
         .timeline()
         .fromTo(welcomeScreenRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power1.inOut" })
         .to(bootScreenRef.current, { autoAlpha: 0, duration: 0.6, ease: "power1.inOut" }, 0)
-      audio?.addEventListener("ended", fadeOut)
-      const fallback = window.setTimeout(fadeOut, 5200)
+      const onEnded = () => fadeOut()
+      const onError = () => fadeOut()
+      audio?.addEventListener("ended", onEnded)
+      audio?.addEventListener("error", onError)
+      const watch = window.setInterval(() => {
+        if (!audio) return
+        if (audio.error) {
+          fadeOut()
+          return
+        }
+        if (!audioStartedRef.current) return
+        if (audio.ended || (audio.duration > 0 && audio.currentTime >= audio.duration - 0.05)) fadeOut()
+      }, 200)
       return () => {
-        audio?.removeEventListener("ended", fadeOut)
-        window.clearTimeout(fallback)
+        audio?.removeEventListener("ended", onEnded)
+        audio?.removeEventListener("error", onError)
+        window.clearInterval(watch)
       }
     },
     { dependencies: [startup], revertOnUpdate: true },
@@ -309,7 +368,7 @@ export function XpDesktop() {
     <div className="xp-root" id="main">
       {starting ? (
         <>
-          <audio ref={bootAudioRef} src="/xp-startup.mp3" preload="auto" />
+          <audio ref={bootAudioRef} src={startupSound} preload="auto" playsInline />
           <div ref={bootScreenRef} className="xp-boot" role="status" aria-live="polite">
             <div className="xp-boot-stage">
               <img className="xp-boot-logo" src="/xp-icons/boot-logo.png" alt="" />
@@ -331,7 +390,10 @@ export function XpDesktop() {
             <div ref={welcomeScreenRef} className="xp-welcome" role="status" aria-live="polite">
               <div className="xp-welcome-top" />
               <div className="xp-welcome-main">
-                <p>Welcome</p>
+                <div>
+                  <p className="xp-welcome-title">Welcome</p>
+                  {needsAudioGesture ? <p className="xp-welcome-hint">Click anywhere to play the startup sound</p> : null}
+                </div>
               </div>
               <div className="xp-welcome-bottom" />
               <span className="xp-boot-label">Welcome</span>
