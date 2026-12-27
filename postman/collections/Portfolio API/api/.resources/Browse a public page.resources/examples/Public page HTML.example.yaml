@@ -1,0 +1,19 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/browse?url=https://example.com"
+  method: GET
+  headers:
+    Accept: text/html
+  queryParams:
+    url: "https://example.com"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: text/html; charset=utf-8
+    Content-Security-Policy: frame-ancestors *
+  body:
+    type: html
+    content: |-
+      <!doctype html><html><head><title>Example Domain</title></head><body><h1>Example Domain</h1></body></html>
+order: 1000

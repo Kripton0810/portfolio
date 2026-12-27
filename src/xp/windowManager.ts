@@ -12,6 +12,14 @@ export type XpAppId =
   | "writing"
   | "contact"
   | "notes"
+  | "games"
+  | "minesweeper"
+  | "solitaire"
+  | "pinball"
+  | "messenger"
+  | "mediaplayer"
+  | "paint"
+  | "explorer"
   | `case:${string}`
 
 export type XpWindowState = {
@@ -40,6 +48,14 @@ const DEFAULTS: Record<string, { w: number; h: number; title: string }> = {
   writing: { w: 560, h: 400, title: "Writing" },
   contact: { w: 560, h: 520, title: "Contact Me" },
   notes: { w: 480, h: 420, title: "Leave a note" },
+  games: { w: 680, h: 560, title: "Games" },
+  minesweeper: { w: 280, h: 480, title: "Minesweeper" },
+  solitaire: { w: 760, h: 620, title: "Solitaire" },
+  pinball: { w: 460, h: 740, title: "Orbital Pinball" },
+  messenger: { w: 420, h: 480, title: "SD Messenger" },
+  mediaplayer: { w: 520, h: 420, title: "Media Player" },
+  paint: { w: 760, h: 540, title: "Paint" },
+  explorer: { w: 860, h: 620, title: "Microsoft Internet Explorer" },
 }
 
 function defaultsFor(id: XpAppId, title?: string) {
@@ -57,11 +73,13 @@ function viewportBox() {
 
 function clampPosition(x: number, y: number, w: number, h: number) {
   const { width, height } = viewportBox()
+  const nextW = Math.min(Math.max(280, w), width)
+  const nextH = Math.min(Math.max(180, h), height)
   return {
-    x: Math.min(Math.max(0, x), Math.max(0, width - Math.min(w, width) + 40)),
-    y: Math.min(Math.max(0, y), Math.max(0, height - 36)),
-    w: Math.min(Math.max(280, w), width),
-    h: Math.min(Math.max(180, h), height),
+    x: Math.min(Math.max(0, x), Math.max(0, width - nextW)),
+    y: Math.min(Math.max(0, y), Math.max(0, height - nextH)),
+    w: nextW,
+    h: nextH,
   }
 }
 
@@ -76,31 +94,37 @@ export function useWindowManager(isMobile: boolean) {
   }, [])
 
   useEffect(() => {
-    setWindows((current) =>
-      current.map((item) => {
-        if (isMobile) {
+    const fitWindows = () => {
+      setWindows((current) =>
+        current.map((item) => {
+          if (isMobile) {
+            if (item.maximized) {
+              return item.prev ? item : { ...item, prev: { x: item.x, y: item.y, w: item.w, h: item.h } }
+            }
+            return {
+              ...item,
+              maximized: true,
+              prev: { x: item.x, y: item.y, w: item.w, h: item.h },
+            }
+          }
           if (item.maximized) {
-            return item.prev ? item : { ...item, prev: { x: item.x, y: item.y, w: item.w, h: item.h } }
+            const spec = defaultsFor(item.id, item.title)
+            const placed = clampPosition(item.prev?.x ?? item.x, item.prev?.y ?? item.y, spec.w, spec.h)
+            return {
+              ...item,
+              maximized: false,
+              ...placed,
+              prev: undefined,
+            }
           }
-          return {
-            ...item,
-            maximized: true,
-            prev: { x: item.x, y: item.y, w: item.w, h: item.h },
-          }
-        }
-        if (item.maximized) {
-          const spec = defaultsFor(item.id, item.title)
-          const placed = clampPosition(item.prev?.x ?? item.x, item.prev?.y ?? item.y, spec.w, spec.h)
-          return {
-            ...item,
-            maximized: false,
-            ...placed,
-            prev: undefined,
-          }
-        }
-        return item
-      }),
-    )
+          return { ...item, ...clampPosition(item.x, item.y, item.w, item.h) }
+        }),
+      )
+    }
+
+    fitWindows()
+    window.addEventListener("resize", fitWindows)
+    return () => window.removeEventListener("resize", fitWindows)
   }, [isMobile])
 
   const focusedId = useMemo(() => {
@@ -202,12 +226,20 @@ export function useWindowManager(isMobile: boolean) {
     )
   }, [])
 
+  const setWindowTitle = useCallback((id: XpAppId, title: string) => {
+    setWindows((current) => {
+      const target = current.find((item) => item.id === id)
+      if (!target || target.title === title) return current
+      return current.map((item) => (item.id === id ? { ...item, title } : item))
+    })
+  }, [])
+
   const resizeWindow = useCallback((id: XpAppId, w: number, h: number) => {
     setWindows((current) =>
       current.map((item) => {
         if (item.id !== id || item.maximized) return item
         const placed = clampPosition(item.x, item.y, w, h)
-        return { ...item, w: placed.w, h: placed.h }
+        return { ...item, ...placed }
       }),
     )
   }, [])
@@ -248,6 +280,7 @@ export function useWindowManager(isMobile: boolean) {
     toggleMaximize,
     moveWindow,
     resizeWindow,
+    setWindowTitle,
     cascadeWindows,
     minimizeAll,
     taskClick,

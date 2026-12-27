@@ -9,6 +9,14 @@ export function getLenis() {
   return lenisInstance
 }
 
+export function resetScroll() {
+  pendingTarget = null
+  if (lenisInstance) {
+    lenisInstance.scrollTo(0, { immediate: true })
+  }
+  window.scrollTo(0, 0)
+}
+
 export function scrollToTarget(target: string) {
   const node = document.querySelector(target)
   if (!node) return false
@@ -39,7 +47,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     })
     lenisInstance = lenis
     const hashTarget = pendingTarget || window.location.hash
-    if (hashTarget) scrollToTarget(hashTarget)
+    if (hashTarget && document.querySelector(hashTarget)) scrollToTarget(hashTarget)
+    else resetScroll()
 
     lenis.on("scroll", ScrollTrigger.update)
     const ticker = (time: number) => {

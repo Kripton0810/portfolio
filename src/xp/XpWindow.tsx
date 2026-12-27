@@ -12,6 +12,7 @@ export function XpWindow({
   onMaximize,
   onMove,
   onResize,
+  chrome = "default",
   children,
 }: {
   win: XpWindowState
@@ -23,6 +24,7 @@ export function XpWindow({
   onMaximize: () => void
   onMove: (x: number, y: number) => void
   onResize: (w: number, h: number) => void
+  chrome?: "default" | "browser"
   children: ReactNode
 }) {
   const root = useRef<HTMLElement>(null)
@@ -98,6 +100,7 @@ export function XpWindow({
         }}
         onDoubleClick={onMaximize}
       >
+        {chrome === "browser" ? <img className="xp-titlebar-icon" src="/xp-icons/explorer.png" alt="" /> : null}
         <span className="xp-titlebar-label">{win.title}</span>
         <div className="xp-caption-btns">
           <button type="button" aria-label={`Minimize ${win.title}`} onClick={onMinimize}>
@@ -111,42 +114,46 @@ export function XpWindow({
           </button>
         </div>
       </div>
-      <div className="xp-menubar">
-        {(["file", "view", "help"] as const).map((item) => (
-          <div key={item} className="xp-menu">
-            <button
-              type="button"
-              className="xp-menu-btn"
-              aria-expanded={menu === item}
-              onClick={() => setMenu((current) => (current === item ? null : item))}
-            >
-              {item === "file" ? "File" : item === "view" ? "View" : "Help"}
-            </button>
-            {menu === item ? (
-              <div className="xp-menu-drop" role="menu">
-                {item === "file" ? (
-                  <button type="button" role="menuitem" onClick={onClose}>
-                    Close
-                  </button>
-                ) : null}
-                {item === "view" ? (
-                  <button type="button" role="menuitem" onClick={onMaximize}>
-                    {win.maximized ? "Restore" : "Maximize"}
-                  </button>
-                ) : null}
-                {item === "help" ? (
-                  <p className="xp-menu-help">Drag the title bar to move this window. Use the taskbar to restore it.</p>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        ))}
-      </div>
+      {chrome === "browser" ? null : (
+        <div className="xp-menubar">
+          {(["file", "view", "help"] as const).map((item) => (
+            <div key={item} className="xp-menu">
+              <button
+                type="button"
+                className="xp-menu-btn"
+                aria-expanded={menu === item}
+                onClick={() => setMenu((current) => (current === item ? null : item))}
+              >
+                {item === "file" ? "File" : item === "view" ? "View" : "Help"}
+              </button>
+              {menu === item ? (
+                <div className="xp-menu-drop" role="menu">
+                  {item === "file" ? (
+                    <button type="button" role="menuitem" onClick={onClose}>
+                      Close
+                    </button>
+                  ) : null}
+                  {item === "view" ? (
+                    <button type="button" role="menuitem" onClick={onMaximize}>
+                      {win.maximized ? "Restore" : "Maximize"}
+                    </button>
+                  ) : null}
+                  {item === "help" ? (
+                    <p className="xp-menu-help">Drag the title bar to move this window. Use the taskbar to restore it.</p>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      )}
       <div className="xp-window-body">{children}</div>
-      <div className="xp-statusbar">
-        <span>{win.title}</span>
-        <span>SD Workstation</span>
-      </div>
+      {chrome === "browser" ? null : (
+        <div className="xp-statusbar">
+          <span>{win.title}</span>
+          <span>SD Workstation</span>
+        </div>
+      )}
       {!win.maximized && !isMobile ? (
         <div
           className="xp-resize"

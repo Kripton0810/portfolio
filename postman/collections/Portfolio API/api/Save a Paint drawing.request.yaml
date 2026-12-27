@@ -1,0 +1,30 @@
+$kind: http-request
+description: Stores a PNG data URL as a file. Name and email are optional. A filled honeypot field returns success without storing.
+url: "{{baseUrl}}/api/arcade/drawings"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "visitorId": "{{visitorId}}",
+      "name": "",
+      "email": "",
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "company": ""
+    }
+examples: ./.resources/Save a Paint drawing.resources/examples
+order: 7000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("paint drawing is stored", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201])
+        const payload = pm.response.json()
+        pm.expect(payload.ok).to.eql(true)
+        pm.expect(payload.url).to.match(/^\/uploads\/drawing-/)
+        pm.collectionVariables.set("drawingId", String(payload.id))
+      })

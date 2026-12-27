@@ -1,5 +1,8 @@
 $kind: collection
-description: Public contact, anonymous notes, and admin inbox endpoints for the personal brand site.
+description: Public contact, anonymous notes, arcade scores and drawings, and admin inbox endpoints for the personal brand site.
 variables:
   baseUrl: http://localhost:3001
   bearerToken: ""
+  visitorId: postman-visitor-1
+  scoreId: "0"
+  drawingId: "0"

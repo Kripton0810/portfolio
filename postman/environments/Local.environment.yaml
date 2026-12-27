@@ -2,3 +2,7 @@ name: Local
 values:
   - key: baseUrl
     value: http://localhost:3001
+  - key: adminEmail
+    value: admin@local.dev
+  - key: visitorId
+    value: postman-visitor-1

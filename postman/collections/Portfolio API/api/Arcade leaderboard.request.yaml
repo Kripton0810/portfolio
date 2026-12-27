@@ -1,0 +1,22 @@
+$kind: http-request
+description: Best score per visitor for each game. Minesweeper ranks lower times first. Email is omitted.
+url: "{{baseUrl}}/api/arcade/leaderboard"
+method: GET
+headers:
+  Accept: application/json
+examples: ./.resources/Arcade leaderboard.resources/examples
+order: 6000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("leaderboard returns the three games without emails", function () {
+        pm.response.to.have.status(200)
+        const payload = pm.response.json()
+        pm.expect(payload.minesweeper).to.be.an("array")
+        pm.expect(payload.solitaire).to.be.an("array")
+        pm.expect(payload.pinball).to.be.an("array")
+        payload.pinball.forEach(function (row) {
+          pm.expect(row).to.not.have.property("email")
+        })
+      })

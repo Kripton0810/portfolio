@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/arcade/leaderboard"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "minesweeper": [],
+        "solitaire": [],
+        "pinball": [{ "id": 1, "name": "Guest", "score": 1200, "createdAt": "2026-12-27T00:00:00.000Z" }]
+      }
+order: 1000

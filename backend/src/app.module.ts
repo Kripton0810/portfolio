@@ -5,7 +5,7 @@ import { TypeOrmModule } from "@nestjs/typeorm"
 import { AppController } from "./app.controller.js"
 import { AppService } from "./app.service.js"
 import { AuthGuard } from "./auth.guard.js"
-import { AdminUser, ContactMessage, SiteDocument, VisitorNote } from "./entities.js"
+import { AdminUser, ArcadeDrawing, ArcadeScore, ContactMessage, SiteDocument, VisitorNote } from "./entities.js"
 import { MailService } from "./mail.service.js"
 
 @Module({
@@ -20,11 +20,11 @@ import { MailService } from "./mail.service.js"
         username: String(config.get("MYSQL_USER") ?? "portfolio"),
         password: String(config.get("MYSQL_PASSWORD") ?? "portfolio"),
         database: String(config.get("MYSQL_DATABASE") ?? "portfolio"),
-        entities: [AdminUser, SiteDocument, ContactMessage, VisitorNote],
+        entities: [AdminUser, SiteDocument, ContactMessage, VisitorNote, ArcadeScore, ArcadeDrawing],
         synchronize: true,
       }),
     }),
-    TypeOrmModule.forFeature([AdminUser, SiteDocument, ContactMessage, VisitorNote]),
+    TypeOrmModule.forFeature([AdminUser, SiteDocument, ContactMessage, VisitorNote, ArcadeScore, ArcadeDrawing]),
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

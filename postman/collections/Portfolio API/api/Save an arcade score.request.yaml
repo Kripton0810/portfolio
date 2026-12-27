@@ -1,0 +1,31 @@
+$kind: http-request
+description: Stores a visitor score. Name and email are optional. A blank name is stored as Guest. A filled honeypot field returns success without storing.
+url: "{{baseUrl}}/api/arcade/scores"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "visitorId": "{{visitorId}}",
+      "name": "",
+      "email": "",
+      "game": "pinball",
+      "score": 1200,
+      "company": ""
+    }
+examples: ./.resources/Save an arcade score.resources/examples
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("arcade score is stored and a personal best is returned", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201])
+        const payload = pm.response.json()
+        pm.expect(payload.ok).to.eql(true)
+        pm.expect(payload.best).to.be.a("number")
+        pm.collectionVariables.set("scoreId", String(payload.id))
+      })

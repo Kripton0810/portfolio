@@ -1,0 +1,19 @@
+$kind: http-request
+description: Personal bests and saved drawings for a returning visitor.
+url: "{{baseUrl}}/api/arcade/profile/{{visitorId}}"
+method: GET
+headers:
+  Accept: application/json
+examples: ./.resources/Arcade profile.resources/examples
+order: 9000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("returning visitor can read personal bests and drawings", function () {
+        pm.response.to.have.status(200)
+        const payload = pm.response.json()
+        pm.expect(payload.visitorId).to.eql(pm.collectionVariables.get("visitorId") || pm.environment.get("visitorId"))
+        pm.expect(payload.best).to.have.keys(["minesweeper", "solitaire", "pinball"])
+        pm.expect(payload.drawings).to.be.an("array")
+      })

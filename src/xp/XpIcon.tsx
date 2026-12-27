@@ -13,6 +13,14 @@ export type XpIconName =
   | "user"
   | "admin"
   | "sd"
+  | "games"
+  | "minesweeper"
+  | "solitaire"
+  | "pinball"
+  | "messenger"
+  | "mediaplayer"
+  | "paint"
+  | "explorer"
 
 const sources: Record<XpIconName, string> = {
   computer: "/xp-icons/computer.png",
@@ -29,6 +37,14 @@ const sources: Record<XpIconName, string> = {
   user: "/xp-icons/user.png",
   admin: "/xp-icons/admin.png",
   sd: "/xp-icons/user.png",
+  games: "/xp-icons/games.svg",
+  minesweeper: "/xp-icons/minesweeper.svg",
+  solitaire: "/xp-icons/solitaire.svg",
+  pinball: "/xp-icons/pinball.svg",
+  messenger: "/xp-icons/messenger.svg",
+  mediaplayer: "/xp-icons/mediaplayer.svg",
+  paint: "/xp-icons/paint.svg",
+  explorer: "/xp-icons/explorer.png",
 }
 
 export function iconForApp(id: string): XpIconName {
@@ -44,6 +60,14 @@ export function iconForApp(id: string): XpIconName {
   if (id === "achievements") return "achievements"
   if (id === "engineering") return "system"
   if (id === "writing") return "notepad"
+  if (id === "games") return "games"
+  if (id === "minesweeper") return "minesweeper"
+  if (id === "solitaire") return "solitaire"
+  if (id === "pinball") return "pinball"
+  if (id === "messenger") return "messenger"
+  if (id === "mediaplayer") return "mediaplayer"
+  if (id === "paint") return "paint"
+  if (id === "explorer") return "explorer"
   return "document"
 }
 

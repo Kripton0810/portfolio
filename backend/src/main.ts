@@ -7,7 +7,9 @@ import { AppModule } from "./app.module.js"
 
 async function bootstrap() {
   mkdirSync("uploads", { recursive: true })
-  const app = await NestFactory.create<NestExpressApplication>(AppModule)
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false })
+  app.useBodyParser("json", { limit: "2mb" })
+  app.useBodyParser("urlencoded", { limit: "2mb", extended: true })
   app.enableCors({
     origin: process.env.CORS_ORIGIN?.split(",") ?? ["http://localhost:8443"],
     credentials: true,

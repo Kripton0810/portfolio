@@ -1,8 +1,8 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router-dom"
+import { gsap, useGSAP } from "../motion/register"
 import { useContent } from "../lib/content"
 import { useDesign } from "../lib/design"
-import { ScrollTrigger } from "../motion/register"
 import { AboutApp } from "./apps/AboutApp"
 import { AchievementsApp } from "./apps/AchievementsApp"
 import { CaseStudyApp } from "./apps/CaseStudyApp"
@@ -10,23 +10,30 @@ import { ContactApp } from "./apps/ContactApp"
 import { EducationApp } from "./apps/EducationApp"
 import { EngineeringApp } from "./apps/EngineeringApp"
 import { ExperienceApp } from "./apps/ExperienceApp"
+import { GamesApp } from "./apps/GamesApp"
+import { InternetExplorerApp } from "./apps/InternetExplorerApp"
+import { MediaPlayerApp } from "./apps/MediaPlayerApp"
+import { MessengerApp } from "./apps/MessengerApp"
+import { MinesweeperApp } from "./apps/MinesweeperApp"
 import { NotesApp } from "./apps/NotesApp"
+import { PaintApp } from "./apps/PaintApp"
+import { PinballApp } from "./apps/PinballApp"
 import { ResumeApp } from "./apps/ResumeApp"
 import { ServicesApp } from "./apps/ServicesApp"
+import { SolitaireApp } from "./apps/SolitaireApp"
 import { WorkApp } from "./apps/WorkApp"
 import { WritingApp } from "./apps/WritingApp"
+import { Bsod } from "./Bsod"
 import { XpContextMenu } from "./XpContextMenu"
 import { XpIcon, type XpIconName } from "./XpIcon"
 import { XpStartMenu } from "./XpStartMenu"
 import { XpTaskbar } from "./XpTaskbar"
 import { XpWindow } from "./XpWindow"
-import { xpMotion } from "./xpMotion"
 import { useWindowManager, type XpAppId } from "./windowManager"
-
-const XpSystemCanvas = lazy(() => import("./XpSystemCanvas"))
 
 const desktopIcons: { id: XpAppId; label: string; icon: XpIconName }[] = [
   { id: "about", label: "About Me", icon: "computer" },
+  { id: "explorer", label: "Internet Explorer", icon: "explorer" },
   { id: "services", label: "Services", icon: "services" },
   { id: "work", label: "Portfolio", icon: "folder" },
   { id: "experience", label: "Experience", icon: "experience" },
@@ -37,6 +44,10 @@ const desktopIcons: { id: XpAppId; label: string; icon: XpIconName }[] = [
   { id: "writing", label: "Writing", icon: "notepad" },
   { id: "contact", label: "Contact Me", icon: "mail" },
   { id: "notes", label: "Leave a note", icon: "document" },
+  { id: "games", label: "Games", icon: "games" },
+  { id: "messenger", label: "Messenger", icon: "messenger" },
+  { id: "mediaplayer", label: "Media Player", icon: "mediaplayer" },
+  { id: "paint", label: "Paint", icon: "paint" },
 ]
 
 const hashToApp: Record<string, XpAppId> = {
@@ -52,6 +63,11 @@ const hashToApp: Record<string, XpAppId> = {
   writing: "writing",
   contact: "contact",
   notes: "notes",
+  games: "games",
+  messenger: "messenger",
+  paint: "paint",
+  explorer: "explorer",
+  internet: "explorer",
 }
 
 function useIsMobile() {
@@ -76,8 +92,16 @@ export function XpDesktop() {
   const [startOpen, setStartOpen] = useState(false)
   const [selected, setSelected] = useState<XpAppId | null>(null)
   const [now, setNow] = useState(() => new Date())
-  const [booting, setBooting] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  const [startup, setStartup] = useState<"boot" | "welcome" | "ready">(() =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "ready" : "boot",
+  )
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
+  const [bsod, setBsod] = useState(false)
+  const cheat = useRef("")
+  const bootAudioRef = useRef<HTMLAudioElement>(null)
+  const bootScreenRef = useRef<HTMLDivElement>(null)
+  const welcomeScreenRef = useRef<HTMLDivElement>(null)
+  const starting = startup !== "ready"
   const showResume = !content.contact.resumeUrl.placeholder
   const openAppRef = useRef<(id: XpAppId, title?: string) => void>(() => undefined)
 
@@ -86,6 +110,7 @@ export function XpDesktop() {
   useEffect(() => {
     document.documentElement.style.overflow = "hidden"
     document.body.style.overflow = "hidden"
+    window.scrollTo(0, 0)
     return () => {
       document.documentElement.style.overflow = ""
       document.body.style.overflow = ""
@@ -98,15 +123,65 @@ export function XpDesktop() {
   }, [])
 
   useEffect(() => {
-    document.documentElement.classList.toggle("xp-booting", booting)
+    document.documentElement.classList.toggle("xp-booting", starting)
     return () => document.documentElement.classList.remove("xp-booting")
-  }, [booting])
+  }, [starting])
 
   useEffect(() => {
-    if (!booting) return
-    const timer = window.setTimeout(() => setBooting(false), 2800)
+    if (startup !== "boot") return
+    const timer = window.setTimeout(() => setStartup("welcome"), 2800)
     return () => window.clearTimeout(timer)
-  }, [booting])
+  }, [startup])
+
+  useEffect(() => {
+    if (startup !== "welcome") return
+    const audio = bootAudioRef.current
+    const tryPlay = () => {
+      if (!audio) return
+      void audio.play().catch(() => undefined)
+    }
+    const unlock = () => tryPlay()
+    tryPlay()
+    window.addEventListener("pointerdown", unlock)
+    window.addEventListener("keydown", unlock)
+    return () => {
+      window.removeEventListener("pointerdown", unlock)
+      window.removeEventListener("keydown", unlock)
+      if (audio) {
+        audio.pause()
+        audio.currentTime = 0
+      }
+    }
+  }, [startup])
+
+  useGSAP(
+    () => {
+      if (startup !== "welcome" || !bootScreenRef.current || !welcomeScreenRef.current) return
+      const audio = bootAudioRef.current
+      let finished = false
+      const fadeOut = () => {
+        if (finished || !welcomeScreenRef.current) return
+        finished = true
+        gsap.to(welcomeScreenRef.current, {
+          autoAlpha: 0,
+          duration: 0.75,
+          ease: "power1.inOut",
+          onComplete: () => setStartup("ready"),
+        })
+      }
+      gsap
+        .timeline()
+        .fromTo(welcomeScreenRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power1.inOut" })
+        .to(bootScreenRef.current, { autoAlpha: 0, duration: 0.6, ease: "power1.inOut" }, 0)
+      audio?.addEventListener("ended", fadeOut)
+      const fallback = window.setTimeout(fadeOut, 5200)
+      return () => {
+        audio?.removeEventListener("ended", fadeOut)
+        window.clearTimeout(fallback)
+      }
+    },
+    { dependencies: [startup], revertOnUpdate: true },
+  )
 
   useEffect(() => {
     if (slug) {
@@ -127,6 +202,10 @@ export function XpDesktop() {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        if (bsod) {
+          setBsod(false)
+          return
+        }
         if (menu) {
           setMenu(null)
           return
@@ -140,10 +219,21 @@ export function XpDesktop() {
         if (document.body.dataset.clippyOpen === "true") return
         if (manager.focusedId) closeWindow(manager.focusedId)
       }
+      if (event.key.length === 1 && !event.metaKey && !event.ctrlKey) {
+        const target = event.target as HTMLElement | null
+        if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return
+        cheat.current = `${cheat.current}${event.key.toLowerCase()}`.slice(-12)
+        if (cheat.current.endsWith("bsod")) setBsod(true)
+        if (cheat.current.endsWith("paint")) openAppRef.current("paint")
+        if (cheat.current.endsWith("iexplore")) openAppRef.current("explorer")
+        if (cheat.current.endsWith("games")) openAppRef.current("games")
+        if (cheat.current.endsWith("pinball")) openAppRef.current("pinball")
+        if (cheat.current.endsWith("xyzzy")) openAppRef.current("messenger")
+      }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [manager, menu, startOpen])
+  }, [bsod, manager, menu, startOpen])
 
   useEffect(() => {
     function onClippy(event: Event) {
@@ -161,33 +251,6 @@ export function XpDesktop() {
     window.addEventListener("sd-clippy", onClippy)
     return () => window.removeEventListener("sd-clippy", onClippy)
   }, [])
-
-  useEffect(() => {
-    const onMove = (event: PointerEvent) => {
-      xpMotion.pointerX = (event.clientX / window.innerWidth) * 2 - 1
-      xpMotion.pointerY = (event.clientY / window.innerHeight) * 2 - 1
-    }
-    window.addEventListener("pointermove", onMove)
-    return () => window.removeEventListener("pointermove", onMove)
-  }, [])
-
-  useEffect(() => {
-    const body = document.querySelector<HTMLElement>(".xp-window:not(.is-idle) .xp-window-body")
-    if (!body) {
-      xpMotion.progress = 0
-      return
-    }
-    const trigger = ScrollTrigger.create({
-      scroller: body,
-      start: 0,
-      end: "max",
-      onUpdate: (self) => {
-        xpMotion.progress = self.progress
-      },
-    })
-    ScrollTrigger.refresh()
-    return () => trigger.kill()
-  }, [manager.focusedId, manager.windows])
 
   function openApp(id: XpAppId, title?: string) {
     setStartOpen(false)
@@ -228,37 +291,55 @@ export function XpDesktop() {
     if (id === "writing") return <WritingApp />
     if (id === "contact") return <ContactApp onOpenResume={() => openApp("resume")} />
     if (id === "notes") return <NotesApp />
+    if (id === "games") return <GamesApp onOpen={openApp} />
+    if (id === "minesweeper") return <MinesweeperApp />
+    if (id === "solitaire") return <SolitaireApp />
+    if (id === "pinball") return <PinballApp />
+    if (id === "messenger") return <MessengerApp />
+    if (id === "mediaplayer") return <MediaPlayerApp />
+    if (id === "paint") return <PaintApp />
+    if (id === "explorer") {
+      return <InternetExplorerApp onTitleChange={(title) => manager.setWindowTitle("explorer", title)} onClose={() => closeWindow("explorer")} />
+    }
     if (id.startsWith("case:")) return <CaseStudyApp slug={id.slice(5)} onBack={() => openApp("work")} />
     return null
   }
 
   return (
     <div className="xp-root" id="main">
-      {booting ? (
-        <div className="xp-boot" role="status" aria-live="polite">
-          <div className="xp-boot-stage">
-            <img className="xp-boot-logo" src="/xp-icons/boot-logo.png" alt="" />
-            <div className="xp-boot-bar" aria-hidden="true">
-              <div className="xp-boot-blocks">
-                <span />
-                <span />
-                <span />
+      {starting ? (
+        <>
+          <audio ref={bootAudioRef} src="/xp-startup.mp3" preload="auto" />
+          <div ref={bootScreenRef} className="xp-boot" role="status" aria-live="polite">
+            <div className="xp-boot-stage">
+              <img className="xp-boot-logo" src="/xp-icons/boot-logo.png" alt="" />
+              <div className="xp-boot-bar" aria-hidden="true">
+                <div className="xp-boot-blocks">
+                  <span />
+                  <span />
+                  <span />
+                </div>
               </div>
             </div>
+            <div className="xp-boot-foot">
+              <span>Copyright © Microsoft Corporation</span>
+              <img src="/xp-icons/boot-ms.png" alt="" />
+            </div>
+            <span className="xp-boot-label">Starting Windows</span>
           </div>
-          <div className="xp-boot-foot">
-            <span>Copyright © Microsoft Corporation</span>
-            <img src="/xp-icons/boot-ms.png" alt="" />
-          </div>
-          <span className="xp-boot-label">Starting Windows</span>
-        </div>
+          {startup === "welcome" ? (
+            <div ref={welcomeScreenRef} className="xp-welcome" role="status" aria-live="polite">
+              <div className="xp-welcome-top" />
+              <div className="xp-welcome-main">
+                <p>Welcome</p>
+              </div>
+              <div className="xp-welcome-bottom" />
+              <span className="xp-boot-label">Welcome</span>
+            </div>
+          ) : null}
+        </>
       ) : null}
       <div className="xp-wallpaper" aria-hidden="true" />
-      <div className="xp-scene" aria-hidden="true">
-        <Suspense fallback={null}>
-          <XpSystemCanvas />
-        </Suspense>
-      </div>
       <div
         className="xp-desktop"
         onMouseDown={() => {
@@ -309,6 +390,7 @@ export function XpDesktop() {
             onMaximize={() => manager.toggleMaximize(win.id)}
             onMove={(x, y) => manager.moveWindow(win.id, x, y)}
             onResize={(w, h) => manager.resizeWindow(win.id, w, h)}
+            chrome={win.id === "explorer" ? "browser" : "default"}
           >
             {renderApp(win.id)}
           </XpWindow>
@@ -321,6 +403,8 @@ export function XpDesktop() {
           onClose={() => setMenu(null)}
           items={[
             { label: "Open Portfolio", onSelect: () => openApp("work") },
+            { label: "Open Internet Explorer", onSelect: () => openApp("explorer") },
+            { label: "Open Games", onSelect: () => openApp("games") },
             { label: "Open About Me", onSelect: () => openApp("about") },
             { label: "Cascade windows", onSelect: manager.cascadeWindows },
             { label: "Show desktop", onSelect: manager.minimizeAll },
@@ -353,6 +437,7 @@ export function XpDesktop() {
         onToggleStart={() => setStartOpen((value) => !value)}
         onTaskClick={manager.taskClick}
       />
+      {bsod ? <Bsod onExit={() => setBsod(false)} /> : null}
     </div>
   )
 }

@@ -1,0 +1,17 @@
+$kind: http-request
+description: Admin-only list of arcade scores and drawings, including optional email.
+url: "{{baseUrl}}/api/admin/arcade"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+examples: ./.resources/List arcade records.resources/examples
+order: 10000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("arcade records stay private without a token", function () {
+        pm.response.to.have.status(401)
+      })

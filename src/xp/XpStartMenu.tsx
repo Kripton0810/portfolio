@@ -4,6 +4,7 @@ import type { XpAppId } from "./windowManager"
 
 const leftItems: { id: XpAppId; label: string; icon: XpIconName }[] = [
   { id: "about", label: "About Me", icon: "computer" },
+  { id: "explorer", label: "Internet Explorer", icon: "explorer" },
   { id: "work", label: "Portfolio", icon: "folder" },
   { id: "contact", label: "Contact Me", icon: "mail" },
   { id: "notes", label: "Leave a note", icon: "document" },
@@ -17,6 +18,10 @@ const rightItems: { id: XpAppId; label: string; icon: XpIconName }[] = [
   { id: "achievements", label: "Achievements", icon: "achievements" },
   { id: "engineering", label: "Engineering", icon: "system" },
   { id: "writing", label: "Writing", icon: "notepad" },
+  { id: "games", label: "Games", icon: "games" },
+  { id: "messenger", label: "Messenger", icon: "messenger" },
+  { id: "mediaplayer", label: "Media Player", icon: "mediaplayer" },
+  { id: "paint", label: "Paint", icon: "paint" },
 ]
 
 export function XpStartMenu({

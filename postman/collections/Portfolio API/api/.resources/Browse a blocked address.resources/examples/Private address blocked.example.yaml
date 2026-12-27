@@ -1,0 +1,18 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/browse?url=http://127.0.0.1/"
+  method: GET
+  headers:
+    Accept: text/html
+  queryParams:
+    url: "http://127.0.0.1/"
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    Content-Type: text/html; charset=utf-8
+  body:
+    type: html
+    content: |-
+      <!doctype html><html><body><p><strong>This page could not be opened.</strong></p><p>That address cannot be opened.</p></body></html>
+order: 1000

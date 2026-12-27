@@ -1,5 +1,5 @@
 $kind: http-request
-description: Stores the message, emails a thank-you to the sender, and notifies the site owner when mail is configured. A filled honeypot field returns success without storing.
+description: Stores the message, emails a thank-you to the sender, and notifies the site owner when SMTP is configured. A filled honeypot field returns success without storing.
 url: "{{baseUrl}}/api/contact"
 method: POST
 headers:
@@ -21,7 +21,7 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test("contact is stored and thank-you mail is queued", function () {
+      pm.test("contact is stored and thank-you mail is delivered by SMTP", function () {
         pm.expect(pm.response.code).to.be.oneOf([200, 201])
         const payload = pm.response.json()
         pm.expect(payload.ok).to.eql(true)

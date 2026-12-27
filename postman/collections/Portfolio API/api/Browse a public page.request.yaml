@@ -1,0 +1,20 @@
+$kind: http-request
+description: Fetches a public page through the browse proxy so Internet Explorer can show sites that block embedding.
+url: "{{baseUrl}}/api/browse?url=https://example.com"
+method: GET
+headers:
+  Accept: text/html
+queryParams:
+  url: "https://example.com"
+examples: ./.resources/Browse a public page.resources/examples
+order: 1500
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("browse returns framable HTML", function () {
+        pm.response.to.have.status(200)
+        pm.expect(pm.response.headers.get("Content-Type")).to.include("text/html")
+        pm.expect(pm.response.text()).to.include("Example Domain")
+        pm.expect(pm.response.headers.get("Content-Security-Policy")).to.include("frame-ancestors")
+      })

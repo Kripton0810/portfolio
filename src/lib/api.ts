@@ -27,7 +27,14 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   })
 
   if (!response.ok) {
-    const message = await response.text()
+    const raw = await response.text()
+    let message = raw
+    try {
+      const parsed = JSON.parse(raw) as { message?: string | string[] }
+      if (parsed.message) message = Array.isArray(parsed.message) ? parsed.message.join(" ") : parsed.message
+    } catch {
+      /* keep the raw body */
+    }
     throw new Error(message || `Request failed: ${response.status}`)
   }
 

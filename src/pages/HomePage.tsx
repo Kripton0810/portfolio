@@ -12,7 +12,7 @@ import { Work } from "../sections/Work"
 import { Writing } from "../sections/Writing"
 import { Footer } from "../components/Footer"
 import { useContent } from "../lib/content"
-import { scrollToTarget } from "../motion/SmoothScroll"
+import { resetScroll, scrollToTarget } from "../motion/SmoothScroll"
 import { usePageMotion } from "../motion/usePageMotion"
 
 export function HomePage() {
@@ -23,7 +23,10 @@ export function HomePage() {
   usePageMotion(root, [ready, content.projects.length, content.skills.length])
 
   useEffect(() => {
-    if (!location.hash) return
+    if (!location.hash) {
+      resetScroll()
+      return
+    }
     const id = location.hash
     let tries = 0
     const timer = window.setInterval(() => {

@@ -234,9 +234,18 @@ export function askClippy(raw: string, content: SiteContent): ClippyReply {
     }
   }
 
+  if (includesAny(text, ["career tip", "career tips", "advice", "tip"])) {
+    const tips = [
+      "Lead with the problem, then the system. A hiring manager remembers a clear decision more than a long stack list.",
+      "Keep case studies honest: what you owned, what you shipped, and what you would do next.",
+      "Ask for the workflow before the tool. Strong engineering starts with the job the software has to finish.",
+    ]
+    return { text: tips[Math.floor(Math.random() * tips.length)] }
+  }
+
   if (includesAny(text, ["help", "what can you", "how do i"])) {
     return {
-      text: "Ask me about Subhankar, his experience, skills, projects, resume, or education. If you want to talk with him, say so and I will open Contact Me.",
+      text: "Ask me about Subhankar, his experience, skills, projects, resume, or education. You can also ask for a career tip. If you want to talk with him, say so and I will open Contact Me.",
     }
   }
 
@@ -249,5 +258,5 @@ export const clippyPrompts = [
   "How many years of experience?",
   "I want to chat with Subhankar",
   "What projects has he done?",
-  "What is his stack?",
+  "Give me a career tip",
 ]

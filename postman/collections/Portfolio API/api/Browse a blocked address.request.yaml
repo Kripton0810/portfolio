@@ -1,0 +1,18 @@
+$kind: http-request
+description: Rejects local and private addresses so the browse proxy cannot be used to reach internal services.
+url: "{{baseUrl}}/api/browse?url=http://127.0.0.1/"
+method: GET
+headers:
+  Accept: text/html
+queryParams:
+  url: "http://127.0.0.1/"
+examples: ./.resources/Browse a blocked address.resources/examples
+order: 1600
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("private addresses are blocked", function () {
+        pm.response.to.have.status(400)
+        pm.expect(pm.response.text()).to.include("could not be opened")
+      })

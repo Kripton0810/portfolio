@@ -1,5 +1,5 @@
 $kind: http-example
-name: Message stored. emailed is true when the thank-you mail was handed to SMTP or the local outbox.
+name: Message stored. emailed is true only when the thank-you mail was delivered through SMTP.
 request:
   url: "{{baseUrl}}/api/contact"
   method: POST

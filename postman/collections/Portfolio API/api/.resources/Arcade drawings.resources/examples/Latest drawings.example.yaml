@@ -1,0 +1,26 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/arcade/drawings"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": 1,
+          "name": "Guest",
+          "url": "/uploads/drawing-1.png",
+          "createdAt": "2026-12-27T00:00:00.000Z"
+        }
+      ]
+order: 1000

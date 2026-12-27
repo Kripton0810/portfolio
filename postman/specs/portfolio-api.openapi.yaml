@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Subhankar Dutta portfolio API
   version: 1.0.0
-  description: Public contact, anonymous notes, and admin inbox endpoints for the personal brand site.
+  description: Public contact, anonymous notes, arcade scores and drawings, and admin inbox endpoints for the personal brand site.
 servers:
   - url: http://localhost:3001
 paths:
@@ -20,10 +20,52 @@ paths:
                 properties:
                   ok:
                     type: boolean
+  /api/browse:
+    get:
+      summary: Browse a public page
+      description: Fetches a public http or https URL and returns the page so it can be shown inside Internet Explorer. Private, local, and non-http addresses are rejected. HTML is rewritten so links and assets stay on this proxy.
+      parameters:
+        - in: query
+          name: url
+          required: true
+          schema:
+            type: string
+            format: uri
+          description: Public page or asset URL
+      responses:
+        "200":
+          description: Proxied page or asset
+          content:
+            text/html:
+              schema:
+                type: string
+        "400":
+          description: Missing, invalid, or blocked address
+        "413":
+          description: Response larger than 25 MB
+        "502":
+          description: Upstream site did not respond
+    post:
+      summary: Proxy a public page request
+      description: Forwards a POST from a proxied page, such as a site API call, to the public URL. The same address checks as GET apply.
+      parameters:
+        - in: query
+          name: url
+          required: true
+          schema:
+            type: string
+            format: uri
+      responses:
+        "200":
+          description: Proxied response
+        "400":
+          description: Missing, invalid, or blocked address
+        "502":
+          description: Upstream site did not respond
   /api/contact:
     post:
       summary: Send a contact message
-      description: Stores the message, emails a thank-you to the sender, and notifies the site owner when mail is configured. A filled honeypot field returns success without storing.
+      description: Stores the message, emails a thank-you to the sender, and notifies the site owner when SMTP is configured. A filled honeypot field returns success without storing.
       requestBody:
         required: true
         content:
@@ -56,7 +98,7 @@ paths:
                   description: Honeypot. Leave empty.
       responses:
         "201":
-          description: Message stored. emailed is true when the thank-you mail was handed to SMTP or the local outbox.
+          description: Message stored. emailed is true only when the thank-you mail was delivered through SMTP.
           content:
             application/json:
               schema:
@@ -114,6 +156,146 @@ paths:
           description: Latest visitor notes
         "401":
           description: Missing or invalid admin token
+  /api/arcade/scores:
+    post:
+      summary: Save an arcade score
+      description: Stores a visitor score. Name and email are optional. A blank name is stored as Guest. A filled honeypot field returns success without storing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [visitorId, game, score]
+              properties:
+                visitorId:
+                  type: string
+                  minLength: 8
+                  maxLength: 64
+                name:
+                  type: string
+                  maxLength: 80
+                email:
+                  type: string
+                  format: email
+                  maxLength: 190
+                game:
+                  type: string
+                  enum: [minesweeper, solitaire, pinball]
+                score:
+                  type: integer
+                  minimum: 0
+                  maximum: 999999
+                company:
+                  type: string
+                  description: Honeypot. Leave empty.
+      responses:
+        "201":
+          description: Score stored. best is the visitor's best score for that game.
+        "400":
+          description: Validation failed
+  /api/arcade/leaderboard:
+    get:
+      summary: Public arcade leaderboard
+      description: Best score per visitor for each game. Minesweeper ranks lower times first. Email is omitted.
+      responses:
+        "200":
+          description: Top scores for minesweeper, solitaire, and pinball
+  /api/arcade/drawings:
+    get:
+      summary: Public Paint gallery
+      description: Latest saved drawings without email or visitor id.
+      responses:
+        "200":
+          description: Latest drawings
+    post:
+      summary: Save a Paint drawing
+      description: Stores a PNG data URL as a file. Name and email are optional. A filled honeypot field returns success without storing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [visitorId, image]
+              properties:
+                visitorId:
+                  type: string
+                name:
+                  type: string
+                email:
+                  type: string
+                image:
+                  type: string
+                  description: PNG data URL
+                company:
+                  type: string
+      responses:
+        "201":
+          description: Drawing stored
+        "400":
+          description: Validation failed
+  /api/arcade/profile/{visitorId}:
+    get:
+      summary: Visitor arcade profile
+      description: Personal bests and saved drawings for a returning visitor.
+      parameters:
+        - in: path
+          name: visitorId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Visitor bests and drawings
+        "400":
+          description: Invalid visitor id
+  /api/admin/arcade:
+    get:
+      summary: List arcade scores and drawings
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Scores and drawings including optional email
+        "401":
+          description: Missing or invalid admin token
+  /api/admin/arcade/scores/{id}:
+    delete:
+      summary: Remove an arcade score
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Score removed
+        "401":
+          description: Missing or invalid admin token
+        "404":
+          description: Score not found
+  /api/admin/arcade/drawings/{id}:
+    delete:
+      summary: Remove a Paint drawing
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Drawing removed
+        "401":
+          description: Missing or invalid admin token
+        "404":
+          description: Drawing not found
 components:
   securitySchemes:
     bearerAuth:

@@ -1,0 +1,22 @@
+$kind: http-request
+description: Latest saved drawings without email or visitor id.
+url: "{{baseUrl}}/api/arcade/drawings"
+method: GET
+headers:
+  Accept: application/json
+examples: ./.resources/Arcade drawings.resources/examples
+order: 8000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("public drawings omit private visitor fields", function () {
+        pm.response.to.have.status(200)
+        const payload = pm.response.json()
+        pm.expect(payload).to.be.an("array")
+        payload.forEach(function (row) {
+          pm.expect(row).to.have.property("url")
+          pm.expect(row).to.not.have.property("email")
+          pm.expect(row).to.not.have.property("visitorId")
+        })
+      })
