@@ -106,7 +106,7 @@ export function XpDesktop() {
   const [needsAudioGesture, setNeedsAudioGesture] = useState(false)
   const starting = startup !== "ready"
   startupRef.current = startup
-  const startupSound = `${import.meta.env.BASE_URL}xp-startup.mp3`
+  const startupSound = `${import.meta.env.BASE_URL}xp-startup.mp3?v=2`
   const showResume = !content.contact.resumeUrl.placeholder
   const openAppRef = useRef<(id: XpAppId, title?: string) => void>(() => undefined)
 
@@ -152,9 +152,10 @@ export function XpDesktop() {
           audioStartedRef.current = true
           setNeedsAudioGesture(false)
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           audioStartedRef.current = false
-          setNeedsAudioGesture(true)
+          const blocked = error instanceof DOMException && error.name === "NotAllowedError"
+          setNeedsAudioGesture(blocked)
         })
     }
 
@@ -220,14 +221,13 @@ export function XpDesktop() {
         .timeline()
         .fromTo(welcomeScreenRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power1.inOut" })
         .to(bootScreenRef.current, { autoAlpha: 0, duration: 0.6, ease: "power1.inOut" }, 0)
+      const welcomeShownAt = Date.now()
       const onEnded = () => fadeOut()
-      const onError = () => fadeOut()
       audio?.addEventListener("ended", onEnded)
-      audio?.addEventListener("error", onError)
       const watch = window.setInterval(() => {
         if (!audio) return
         if (audio.error) {
-          fadeOut()
+          if (Date.now() - welcomeShownAt >= 5200) fadeOut()
           return
         }
         if (!audioStartedRef.current) return
@@ -235,7 +235,6 @@ export function XpDesktop() {
       }, 200)
       return () => {
         audio?.removeEventListener("ended", onEnded)
-        audio?.removeEventListener("error", onError)
         window.clearInterval(watch)
       }
     },
