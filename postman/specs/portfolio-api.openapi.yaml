@@ -23,7 +23,7 @@ paths:
   /api/browse:
     get:
       summary: Browse a public page
-      description: Fetches a public http or https URL and returns the page so it can be shown inside Internet Explorer. Private, local, and non-http addresses are rejected. HTML is rewritten so links and assets stay on this proxy.
+      description: Fetches a public http or https URL and returns the page so it can be shown inside Internet Explorer. Private, local, and non-http addresses are rejected. HTML is rewritten so links and assets stay on this proxy. Sites that refuse framing, such as Google and YouTube, are returned as framable pages. Google search results are rendered for the query when Google blocks a server-side search fetch.
       parameters:
         - in: query
           name: url

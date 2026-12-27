@@ -1,5 +1,6 @@
 import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
+import { googleSearchBlocked, isGoogleSearchUrl, renderGoogleSearchPage } from "./google-browse.js"
 import { isYouTubeUrl, renderYouTubePage } from "./youtube-browse.js"
 
 const MAX_BYTES = 25 * 1024 * 1024
@@ -47,9 +48,13 @@ export async function browsePage(input: BrowseRequest): Promise<BrowseResult> {
 
   const contentType = response.headers.get("content-type") || sniffType(buffer)
   if (method === "GET" && isHtml(contentType, buffer)) {
-    let rawHtml = buffer.toString("utf8")
-    if (rawHtml.includes("/httpservice/retry/enablejs") && !input.userAgent) {
-      return browsePage({ ...input, userAgent: "Lynx/2.8.9rel.1 libwww-FM/2.14" })
+    const rawHtml = buffer.toString("utf8")
+    if ((isGoogleSearchUrl(finalUrl) || isGoogleSearchUrl(input.url)) && googleSearchBlocked(rawHtml)) {
+      return {
+        body: Buffer.from(await renderGoogleSearchPage(finalUrl, input.browseBase), "utf8"),
+        contentType: "text/html; charset=utf-8",
+        finalUrl,
+      }
     }
     if (isYouTubeUrl(finalUrl) || isYouTubeUrl(input.url)) {
       const pageHtml = await youtubeHtml(rawHtml)

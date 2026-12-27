@@ -1,0 +1,19 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/browse?url=https://www.google.com/search?q=wikipedia"
+  method: GET
+  headers:
+    Accept: text/html
+  queryParams:
+    url: "https://www.google.com/search?q=wikipedia"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: text/html; charset=utf-8
+    Content-Security-Policy: frame-ancestors *
+  body:
+    type: html
+    content: |-
+      <!doctype html><html><head><title>wikipedia - Google Search</title></head><body><a href="https://www.wikipedia.org/">Wikipedia</a></body></html>
+order: 1000

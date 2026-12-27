@@ -1,0 +1,19 @@
+$kind: http-request
+description: Opens a YouTube watch page through the browse proxy and returns a framable page with the video player.
+url: "{{baseUrl}}/api/browse?url=https://www.youtube.com/watch?v=KldVQBAkjuo"
+method: GET
+headers:
+  Accept: text/html
+queryParams:
+  url: "https://www.youtube.com/watch?v=KldVQBAkjuo"
+examples: ./.resources/Browse a YouTube video.resources/examples
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("YouTube watch page includes the player", function () {
+        pm.response.to.have.status(200)
+        pm.expect(pm.response.headers.get("Content-Security-Policy")).to.include("frame-ancestors")
+        pm.expect(pm.response.text()).to.include("youtube.com/embed/KldVQBAkjuo")
+      })

@@ -1,0 +1,20 @@
+$kind: http-request
+description: Returns a Google search results page that Internet Explorer can show. Google blocks server-side search fetches, so this response is a framable results page for the query.
+url: "{{baseUrl}}/api/browse?url=https://www.google.com/search?q=wikipedia"
+method: GET
+headers:
+  Accept: text/html
+queryParams:
+  url: "https://www.google.com/search?q=wikipedia"
+examples: ./.resources/Browse Google search.resources/examples
+order: 1800
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Google search results are framable", function () {
+        pm.response.to.have.status(200)
+        pm.expect(pm.response.headers.get("Content-Security-Policy")).to.include("frame-ancestors")
+        pm.expect(pm.response.text()).to.include("wikipedia")
+        pm.expect(pm.response.text()).to.include("Wikipedia")
+      })

@@ -1,0 +1,20 @@
+$kind: http-request
+description: Opens YouTube through the browse proxy so Internet Explorer can show the homepage and video cards.
+url: "{{baseUrl}}/api/browse?url=https://www.youtube.com"
+method: GET
+headers:
+  Accept: text/html
+queryParams:
+  url: "https://www.youtube.com"
+examples: ./.resources/Browse YouTube.resources/examples
+order: 1900
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("YouTube homepage is framable", function () {
+        pm.response.to.have.status(200)
+        pm.expect(pm.response.headers.get("Content-Security-Policy")).to.include("frame-ancestors")
+        pm.expect(pm.response.text()).to.include("YouTube")
+        pm.expect(pm.response.text()).to.include("search_query")
+      })

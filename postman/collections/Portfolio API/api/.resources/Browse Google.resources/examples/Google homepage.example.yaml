@@ -1,0 +1,19 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/browse?url=https://www.google.com"
+  method: GET
+  headers:
+    Accept: text/html
+  queryParams:
+    url: "https://www.google.com"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: text/html; charset=utf-8
+    Content-Security-Policy: frame-ancestors *
+  body:
+    type: html
+    content: |-
+      <!doctype html><html><head><title>Google</title></head><body>Google</body></html>
+order: 1000

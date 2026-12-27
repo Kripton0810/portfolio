@@ -1,0 +1,19 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/browse?url=https://www.youtube.com/watch?v=KldVQBAkjuo"
+  method: GET
+  headers:
+    Accept: text/html
+  queryParams:
+    url: "https://www.youtube.com/watch?v=KldVQBAkjuo"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: text/html; charset=utf-8
+    Content-Security-Policy: frame-ancestors *
+  body:
+    type: html
+    content: |-
+      <!doctype html><html><head><title>YouTube</title></head><body><iframe src="https://www.youtube.com/embed/KldVQBAkjuo"></iframe></body></html>
+order: 1000

@@ -1,0 +1,20 @@
+$kind: http-request
+description: Opens Google through the browse proxy so Internet Explorer can show the homepage even though Google refuses to be framed.
+url: "{{baseUrl}}/api/browse?url=https://www.google.com"
+method: GET
+headers:
+  Accept: text/html
+queryParams:
+  url: "https://www.google.com"
+examples: ./.resources/Browse Google.resources/examples
+order: 1700
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Google homepage is framable", function () {
+        pm.response.to.have.status(200)
+        pm.expect(pm.response.headers.get("Content-Type")).to.include("text/html")
+        pm.expect(pm.response.headers.get("Content-Security-Policy")).to.include("frame-ancestors")
+        pm.expect(pm.response.text().toLowerCase()).to.include("google")
+      })
