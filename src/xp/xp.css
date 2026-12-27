@@ -700,17 +700,6 @@
   letter-spacing: 0;
 }
 
-.xp-welcome-hint {
-  margin: 16px 0 0;
-  font-family: Tahoma, "Segoe UI", sans-serif;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-align: center;
-  opacity: 0.92;
-}
-
 .xp-identity {
   display: grid;
   gap: 12px;

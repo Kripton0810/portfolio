@@ -103,7 +103,6 @@ export function XpDesktop() {
   const welcomeScreenRef = useRef<HTMLDivElement>(null)
   const audioStartedRef = useRef(false)
   const startupRef = useRef(startup)
-  const [needsAudioGesture, setNeedsAudioGesture] = useState(false)
   const starting = startup !== "ready"
   startupRef.current = startup
   const startupSound = `${import.meta.env.BASE_URL}xp-startup.mp3?v=2`
@@ -150,12 +149,9 @@ export function XpDesktop() {
         .play()
         .then(() => {
           audioStartedRef.current = true
-          setNeedsAudioGesture(false)
         })
-        .catch((error: unknown) => {
+        .catch(() => {
           audioStartedRef.current = false
-          const blocked = error instanceof DOMException && error.name === "NotAllowedError"
-          setNeedsAudioGesture(blocked)
         })
     }
 
@@ -180,14 +176,18 @@ export function XpDesktop() {
         })
     }
 
+    const audio = bootAudioRef.current
+    const retryPlay = () => playWelcomeSound()
     if (startup === "welcome") {
       audioStartedRef.current = false
       playWelcomeSound()
+      audio?.addEventListener("canplay", retryPlay)
     }
 
     window.addEventListener("pointerdown", unlock)
     window.addEventListener("keydown", unlock)
     return () => {
+      audio?.removeEventListener("canplay", retryPlay)
       window.removeEventListener("pointerdown", unlock)
       window.removeEventListener("keydown", unlock)
     }
@@ -225,13 +225,14 @@ export function XpDesktop() {
       const onEnded = () => fadeOut()
       audio?.addEventListener("ended", onEnded)
       const watch = window.setInterval(() => {
-        if (!audio) return
-        if (audio.error) {
-          if (Date.now() - welcomeShownAt >= 5200) fadeOut()
+        const elapsed = Date.now() - welcomeShownAt
+        if (!audio || audio.error || !audioStartedRef.current) {
+          if (elapsed >= 5200) fadeOut()
           return
         }
-        if (!audioStartedRef.current) return
-        if (audio.ended || (audio.duration > 0 && audio.currentTime >= audio.duration - 0.05)) fadeOut()
+        if (audio.ended || (audio.duration > 0 && audio.currentTime >= audio.duration - 0.05) || elapsed >= 6200) {
+          fadeOut()
+        }
       }, 200)
       return () => {
         audio?.removeEventListener("ended", onEnded)
@@ -367,7 +368,7 @@ export function XpDesktop() {
     <div className="xp-root" id="main">
       {starting ? (
         <>
-          <audio ref={bootAudioRef} src={startupSound} preload="auto" playsInline />
+          <audio ref={bootAudioRef} src={startupSound} preload="auto" playsInline autoPlay={startup === "welcome"} />
           <div ref={bootScreenRef} className="xp-boot" role="status" aria-live="polite">
             <div className="xp-boot-stage">
               <img className="xp-boot-logo" src="/xp-icons/boot-logo.png" alt="" />
@@ -389,10 +390,7 @@ export function XpDesktop() {
             <div ref={welcomeScreenRef} className="xp-welcome" role="status" aria-live="polite">
               <div className="xp-welcome-top" />
               <div className="xp-welcome-main">
-                <div>
-                  <p className="xp-welcome-title">Welcome</p>
-                  {needsAudioGesture ? <p className="xp-welcome-hint">Click anywhere to play the startup sound</p> : null}
-                </div>
+                <p className="xp-welcome-title">Welcome</p>
               </div>
               <div className="xp-welcome-bottom" />
               <span className="xp-boot-label">Welcome</span>
