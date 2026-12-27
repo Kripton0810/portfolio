@@ -99,9 +99,8 @@ export function AboutApp({
           <button
             key={title}
             type="button"
-            className="xp-start-item"
+            className={`xp-capability${capability === i ? " is-active" : ""}`}
             onClick={() => setCapability(i)}
-            style={{ background: capability === i ? "#c1d2ee" : "transparent" }}
           >
             <strong>{index}</strong>
             <span>

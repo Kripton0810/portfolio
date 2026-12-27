@@ -473,6 +473,26 @@
   color: #fff;
 }
 
+.xp-capability {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: #000;
+  text-align: left;
+  font: 12px/1.2 var(--xp-font);
+}
+
+.xp-capability.is-active,
+.xp-capability:hover,
+.xp-capability:focus-visible {
+  background: #c1d2ee;
+  color: #000;
+}
+
 .xp-start-foot {
   grid-column: 1 / -1;
   display: flex;
